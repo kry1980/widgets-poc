@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Widget Framework — Hostile Environment Demo</title>
+
+  <!--
+    HOSTILE ENVIRONMENT SIMULATION (§3.1)
+    The styles below mimic what a real host page might impose:
+      • A global CSS reset that zeros out all margins, font sizes, and colors
+      • An aggressive !important rule that turns all text red
+      • A Bootstrap-style container class that could clip content
+    The widget must survive all of these unmodified.
+  -->
+  <style>
+    /* Simulated aggressive global reset */
+    * {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-size: 12px !important;
+      color: red !important;
+      font-family: "Comic Sans MS", cursive !important;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f0f0f0;
+      padding: 40px !important;
+    }
+
+    h1 {
+      color: purple !important;
+      font-size: 10px !important;
+    }
+
+    /* A host container with overflow:hidden that would clip in-flow overlays */
+    .host-container {
+      overflow: hidden;
+      border: 3px dashed orange;
+      padding: 20px !important;
+      max-width: 600px;
+    }
+
+    .hostile-label {
+      font-weight: bold;
+      margin-bottom: 12px !important;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Host Page (hostile CSS active — all text should be red + Comic Sans)</h1>
+
+  <br>
+
+  <p class="hostile-label">
+    ↓ Widget below. Its internals are Shadow DOM-isolated and must look correct
+    despite the host page's aggressive CSS reset.
+  </p>
+
+  <div class="host-container">
+    <!-- Normal widget mount -->
+    <div data-widget="hello-world" data-name="Ada Lovelace"></div>
+  </div>
+
+  <br><br>
+
+  <p class="hostile-label">
+    ↓ Second widget instance with a different prop — proves independent mounting.
+  </p>
+
+  <div class="host-container">
+    <div data-widget="hello-world" data-name="Grace Hopper"></div>
+  </div>
+
+  <br><br>
+
+  <p class="hostile-label">
+    ↓ Fail-closed demo — this widget throws during render. The error boundary
+    catches it and renders nothing; the host page is unaffected. Check the console.
+  </p>
+
+  <div class="host-container">
+    <div data-widget="hello-world" data-name="Crash Test" data-fail-mode="true"></div>
+    <p>(nothing rendered here by design — widget failed closed)</p>
+  </div>
+
+  <br><br>
+
+  <p class="hostile-label">
+    ↓ Widget injected dynamically after load — the MutationObserver in the loader
+    detects and mounts it automatically.
+  </p>
+
+  <div id="dynamic-target" class="host-container"></div>
+
+  <br>
+  <button onclick="injectDynamic()" style="padding:8px 16px;cursor:pointer;">
+    Inject widget dynamically
+  </button>
+
+  <!--
+    Load order:
+      1. loader.js  — sets up window.WidgetFramework and mounts on DOMContentLoaded
+      2. hello-world.js — registers the widget (loader mounts anything already in DOM)
+    Both use ES module type="module" for implicit IIFE-equivalent scope isolation.
+  -->
+  <script type="module" src="../packages/core/dist/src/loader.js"></script>
+  <script type="module" src="../packages/widget-hello-world/dist/src/index.js"></script>
+
+  <script>
+    function injectDynamic() {
+      const el = document.createElement('div');
+      el.setAttribute('data-widget', 'hello-world');
+      el.setAttribute('data-name', 'Dynamic Widget');
+      document.getElementById('dynamic-target').appendChild(el);
+    }
+  </script>
+</body>
+</html>

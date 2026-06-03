@@ -1,0 +1,22 @@
+{
+  "name": "widget-framework",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A lightweight, framework-agnostic runtime for embeddable frontend widgets that must survive hostile host environments.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b packages/core packages/widget-hello-world",
+    "build:watch": "tsc -b packages/core packages/widget-hello-world --watch",
+    "typecheck": "tsc -b packages/core packages/widget-hello-world --dry"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kry1980/widgets-poc.git"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}
